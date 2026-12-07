@@ -1,0 +1,4 @@
+interface:
+  display_name: "MOEX Presentation"
+  short_description: "Визуальный дизайн понятных MOEX HTML-презентаций"
+  default_prompt: "Используй $moex-presentation: создай выразительный визуал всей HTML-презентации из подготовленного содержания, сохранив смысл и формулировки."

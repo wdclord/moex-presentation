@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>Рамочная система MOEX — учебный пример</title>
+<link rel="stylesheet" href="../assets/deck.css">
+<link rel="stylesheet" href="../assets/frames.css">
+<style>
+/* Учебная колода: сервис, числа и сроки вымышлены. Композиции ниже — частные решения под это содержание, не шаблоны. */
+
+/* 1 — обложка: красное поле, название в три строки, три числа столбцом; без иллюстрации */
+.cover h1{top:auto;bottom:214px;font-size:160px;line-height:1;letter-spacing:-.035em;margin-left:-.03em}
+.cover .sub{bottom:84px}
+.cover .facts{left:auto;right:76px;top:64px;width:540px;grid-template-columns:none;grid-template-rows:repeat(3,minmax(0,1fr));gap:0}
+.cover .facts div{flex-direction:row;align-items:flex-start;gap:24px;padding-top:24px;font-size:32px;line-height:1.2}
+.cover .facts .n{font-size:220px;line-height:.8;letter-spacing:-.045em;margin-left:-.04em}
+.cover .facts span+span{padding-top:6px}
+
+/* 2 — ответ в начале: предложение крупно, три условия решения рядом */
+.x2{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.x2 .ask{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:48px 56px}
+.x2 .ask .st{font-size:96px;line-height:1.04;letter-spacing:-.025em}
+.x2 .ask p{font-size:36px;line-height:1.25}
+.x2 .stack .frame{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:24px 40px}
+.x2 .k{font-size:28px;color:var(--ink2)}
+.x2 .stack p{font-size:28px;line-height:1.3}
+.x2 .stack .num{color:var(--ink)}
+
+/* 3 — одно число: доля показана и цифрой, и сотней квадратов */
+.x3{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.x3 .hero{display:grid;grid-template-columns:minmax(0,1fr) 440px;column-gap:56px;padding:44px 56px 48px}
+.x3 .hero .l{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}
+.x3 .hero .big{font-size:280px;display:block}
+.x3 .hero .st{font-size:56px;margin-top:4px}
+.x3 .hero .r{align-self:end}
+.x3 .lg{display:flex;gap:32px;margin-top:22px;font-size:24px;color:var(--ink2)}
+.x3 .lg i{display:inline-block;width:22px;height:22px;border-radius:6px;background:var(--ink);margin-right:10px;vertical-align:-3px}
+.x3 .lg i.e{background:transparent;box-shadow:inset 0 0 0 2px var(--num)}
+.x3 .stack .frame{display:flex;flex-direction:column;justify-content:space-between;padding:36px 40px 40px}
+.x3 .stack .num{font-size:120px;color:var(--ink)}
+.x3 .stack .num small{font-size:.3em;font-weight:600;letter-spacing:0;margin-left:.12em}
+.x3 .stack p{font-size:32px;line-height:1.25}
+
+/* 4 — сравнение: общие строки, «было» отступает, «стало» в красной рамке */
+.x4{grid-template-columns:500px minmax(0,1fr) minmax(0,1fr)}
+.x4 .lab,.x4 .frame{display:grid;grid-template-rows:72px repeat(3,minmax(0,1fr));padding-top:32px;padding-bottom:16px}
+.x4 .lab div,.x4 .frame div{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;border-top:2px solid var(--hair)}
+.x4 .lab div{border-color:var(--silver)}
+.x4 .frame.red div{border-color:#ffffff66}
+.x4 .lab div:first-child,.x4 .frame div:first-child{border:0;justify-content:flex-start}
+.x4 .lab b{font-size:36px;line-height:1.15}
+.x4 .lab span{font-size:24px;line-height:1.3;color:var(--ink2);margin-top:8px}
+.x4 .v{font-variant-numeric:proportional-nums;font-size:160px;line-height:1;letter-spacing:-.04em;white-space:nowrap;margin-left:-.05em}
+.x4 .v small{font-size:.3em;font-weight:600;letter-spacing:0;margin:0 .12em}
+.x4 .frame:not(.red) .v{color:var(--num)}
+
+/* 5 — процесс с неравными весами: решающий шаг шире и красный */
+.x5{grid-template-rows:minmax(0,1fr) auto}
+.x5 .flow{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr) 56px minmax(0,1.9fr) 56px minmax(0,1fr);gap:12px;min-height:0}
+.x5 .card{padding:32px 32px 36px}
+.x5 .card h3{font-size:32px;line-height:1.15}
+.x5 .card p{font-size:24px;line-height:1.3}
+.x5 .key{padding:36px 48px 44px}
+.x5 .key h3{font-size:64px;line-height:1.05;letter-spacing:-.02em;margin-bottom:16px}
+.x5 .key p{font-size:32px;line-height:1.25}
+.x5 .exc{display:flex;align-items:center;gap:24px;padding:22px 32px;font-size:28px}
+
+/* 6 — таблица: состояние несёт знак, красный оставлен единственному блокеру */
+.x6{grid-template-rows:minmax(0,1fr) auto}
+.x6 .tbl{grid-template-columns:1.5fr .9fr .8fr .8fr 2.1fr;grid-template-rows:72px repeat(5,minmax(0,1fr))}
+.x6 .td.n{font-size:48px;letter-spacing:-.02em}
+.x6 .td.k{font-size:36px}
+.x6 .lg{display:flex;gap:44px;font-size:24px;color:var(--ink2);padding:0 28px;align-items:center}
+.x6 .lg span{display:flex;align-items:center;gap:12px}
+
+/* 7 — роадмэп: ширина рамки равна сроку, условный этап контуром */
+.x7{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr)}
+.x7 .ph{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:24px 40px}
+.x7 .ph p{font-size:28px;line-height:1.25}
+.x7 .p1{grid-column:1/3;grid-row:2}
+.x7 .p1 h3{font-size:64px;line-height:1.05;letter-spacing:-.02em}
+.x7 .p1 p{font-size:32px}
+.x7 .p2{grid-column:2/4;grid-row:3}
+.x7 .p3{grid-column:3/5;grid-row:4}
+.x7 .gate{grid-column:1/3;grid-row:4;display:grid;grid-template-columns:minmax(0,1fr) 56px;align-items:center;column-gap:24px;padding:24px 0 24px 40px}
+.x7 .gate h3{font-size:36px;margin:12px 0 6px}
+.x7 .gate p{font-size:24px;line-height:1.3;color:var(--ink2)}
+
+/* 8 — просьба: бежевое поле, одно предложение и три условия; красная только плашка */
+.x8{position:absolute;inset:0;padding:60px 76px 84px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;row-gap:36px;justify-items:start}
+.x8 .st{font-size:160px;line-height:1;letter-spacing:-.035em;align-self:center;margin-left:-.04em}
+.x8 .cond{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g);justify-self:stretch}
+.x8 .cond .frame{padding:26px 36px 30px}
+.x8 .cond span{display:block;font-size:24px;line-height:1.3;margin-bottom:6px;color:var(--ink2)}
+.x8 .cond b{font-size:36px;line-height:1.15}
+
+/* 9 — справочный лист: шкала и элементы */
+.x9{grid-template-columns:640px minmax(0,1fr)}
+.x9 .tx,.x9 .ds{display:flex;flex-direction:column;justify-content:space-between;padding:36px 44px}
+.x9 .tx div{display:flex;align-items:baseline;gap:20px;line-height:1.05;white-space:nowrap}
+.x9 .tx i{font-style:normal;font-weight:400;font-size:24px;color:var(--num);width:44px;flex:none}
+.x9 .ds .cap{font-size:24px;line-height:1.3;color:var(--ink2)}
+.x9 .ds .r{font-variant-numeric:proportional-nums;display:flex;align-items:baseline;gap:36px;line-height:.9;letter-spacing:-.04em}
+.x9 .ds .r span:first-child{margin-left:-.05em}
+.x9 .atoms{display:flex;flex-direction:column;gap:20px;letter-spacing:0;line-height:1;align-self:center;margin-left:auto}
+.x9 .atoms div{display:flex;gap:12px;align-items:center}
+</style>
+</head>
+<body>
+<main class="deck" aria-label="Рамочная система MOEX — учебный пример">
+
+<section class="slide cover onred" id="slide-1" data-title="Обложка">
+  <img class="logo" src="../assets/brand/moex-logo-inverse.svg" alt="MOEX">
+  <h1>Бронирование<br>переговорных:<br>итоги пилота</h1>
+  <p class="sub">Учебный пример рамочной системы. Сервис, числа и&nbsp;сроки вымышлены.</p>
+  <div class="facts">
+    <div><span class="n">12</span><span>недель<br>пилота</span></div>
+    <div><span class="n">4</span><span>этажа<br>одного офиса</span></div>
+    <div><span class="n">38</span><span>переговорных</span></div>
+  </div>
+</section>
+
+<section class="slide" id="slide-2" data-title="Предложение">
+  <div class="pg">
+    <div class="head"><div><h2>Предлагаем подключить все офисы</h2><p class="sub">Пилот снял главную проблему — пустые брони. Нужны решение о запуске и бюджет на датчики.</p></div></div>
+    <div class="body x2">
+      <div class="frame red ask">
+        <span class="pill">Предложение</span>
+        <p class="st">Запустить сервис в пяти офисах с&nbsp;1&nbsp;марта</p>
+        <p>Четыре месяца, поэтапно. Начинаем с офисов, где календарь уже подключён.</p>
+      </div>
+      <div class="stack">
+        <div class="frame"><span class="k">Что решаем</span><h3>Запуск в пяти офисах и бюджет на датчики присутствия</h3></div>
+        <div class="frame"><span class="k">Сколько стоит</span><span class="num">4,2 млн ₽</span><p>разово; поддержка — 0,3 млн ₽ в год</p></div>
+        <div class="frame"><span class="k">Кто отвечает</span><h3>Административная дирекция</h3><p>ИТ подключает календари офисов</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="pn">2</div>
+</section>
+
+<section class="slide" id="slide-3" data-title="Проблема">
+  <div class="pg">
+    <div class="head"><div><h2>Треть броней оставалась пустой</h2><p class="sub">Переговорную бронировали и не приходили — остальные искали свободную.</p></div></div>
+    <div class="body x3">
+      <div class="frame hero">
+        <div class="l">
+          <span class="pill line">До пилота</span>
+          <div><span class="big">31<small>%</small></span><p class="st">броней, на которые никто не пришёл</p></div>
+        </div>
+        <div class="r">
+          <div class="sq" role="img" aria-label="Из 100 броней 31 осталась пустой"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i></div>
+          <p class="lg"><span><i></i>пришли</span><span><i class="e"></i>не пришли</span></p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="frame"><span class="num">14<small>мин</small></span><p>в среднем уходило на поиск свободной переговорной</p></div>
+        <div class="frame"><span class="num">2<small>из</small>5</span><p>встреч начинались позже из‑за поиска</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="src">Источник: журнал бронирований и опрос 120 сотрудников, 6 недель до пилота. Учебные данные.</div>
+  <div class="pn">3</div>
+</section>
+
+<section class="slide" id="slide-4" data-title="Результат пилота">
+  <div class="pg">
+    <div class="head"><div><h2>В пилоте пустых броней стало втрое меньше</h2><p class="sub">Автоотмена возвращает переговорную в расписание через 10 минут после начала встречи.</p></div></div>
+    <div class="body x4">
+      <div class="lab">
+        <div></div>
+        <div><b>Пустые брони</b><span>доля броней без участников</span></div>
+        <div><b>Поиск переговорной</b><span>среднее время до начала встречи</span></div>
+        <div><b>Опоздания из-за поиска</b><span>доля встреч по опросу</span></div>
+      </div>
+      <div class="frame">
+        <div><span class="pill line">До пилота</span></div>
+        <div><span class="v">31<small>%</small></span></div>
+        <div><span class="v">14<small>мин</small></span></div>
+        <div><span class="v">2<small>из</small>5</span></div>
+      </div>
+      <div class="frame red">
+        <div><span class="pill">В пилоте</span></div>
+        <div><span class="v">9<small>%</small></span></div>
+        <div><span class="v">3<small>мин</small></span></div>
+        <div><span class="v">1<small>из</small>10</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="src">Источник: журнал бронирований и два опроса по 120 сотрудников; 6 недель до пилота и 12 недель пилота. Учебные данные.</div>
+  <div class="pn">4</div>
+</section>
+
+<section class="slide" id="slide-5" data-title="Как работает">
+  <div class="pg">
+    <div class="head"><div><h2>Как работает автоотмена</h2><p class="sub">Четыре шага. Решает третий: бронь без подтверждения освобождается сама.</p></div></div>
+    <div class="body x5">
+      <div class="flow">
+        <div class="frame card"><span class="ord">01</span><div><h3>Бронь в&nbsp;календаре</h3><p>Как сейчас, привычки не меняются</p></div></div>
+        <span class="arr"><svg viewBox="0 0 56 28"><path d="M2 14h50M40 3l12 11-12 11"/></svg></span>
+        <div class="frame card"><span class="ord">02</span><div><h3>Напоминание за&nbsp;5&nbsp;минут</h3><p>Уведомление организатору встречи</p></div></div>
+        <span class="arr"><svg viewBox="0 0 56 28"><path d="M2 14h50M40 3l12 11-12 11"/></svg></span>
+        <div class="frame red card key"><span class="ord">03</span><span class="big">10<small>мин</small></span><div><h3>Подтверждение у&nbsp;двери</h3><p>Датчик присутствия или отметка на панели. Нет подтверждения — бронь снимается.</p></div></div>
+        <span class="arr"><svg viewBox="0 0 56 28"><path d="M2 14h50M40 3l12 11-12 11"/></svg></span>
+        <div class="frame card"><span class="ord">04</span><div><h3>Переговорная снова свободна</h3><p>Видна в расписании и на панели у двери</p></div></div>
+      </div>
+      <div class="frame line exc"><span class="pill dark">Исключения</span><p>Встречи с внешними гостями и брони на весь день автоматически не снимаются.</p></div>
+    </div>
+  </div>
+  <div class="pn">5</div>
+</section>
+
+<section class="slide" id="slide-6" data-title="Готовность офисов">
+  <div class="pg">
+    <div class="head"><div><h2>Готовность офисов к запуску</h2><p class="sub">100 переговорных в пяти офисах. Два офиса подключаем сразу; в одном нет сети для датчиков.</p></div></div>
+    <div class="body x6">
+      <div class="tbl ink">
+        <div class="th">Офис</div><div class="th">Переговорных</div><div class="th">Календарь</div><div class="th">Датчики</div><div class="th">Следующий шаг</div>
+        <div class="td k">Центральный</div><div class="td n">38</div><div class="td"><i class="c ok" role="img" aria-label="готово"></i></div><div class="td"><i class="c ok" role="img" aria-label="готово"></i></div><div class="td">Пилот, работает с ноября</div>
+        <div class="td k">Северный</div><div class="td n">24</div><div class="td"><i class="c ok" role="img" aria-label="готово"></i></div><div class="td"><i class="c wip" role="img" aria-label="в работе"></i></div><div class="td">Монтаж датчиков — март</div>
+        <div class="td k">Восточный</div><div class="td n">17</div><div class="td"><i class="c ok" role="img" aria-label="готово"></i></div><div class="td"><i class="c wip" role="img" aria-label="в работе"></i></div><div class="td">Монтаж датчиков — март</div>
+        <div class="td k">Южный</div><div class="td n">12</div><div class="td"><i class="c wip" role="img" aria-label="в работе"></i></div><div class="td"><i class="c chk" role="img" aria-label="нужно проверить"></i></div><div class="td">Проверить покрытие сети</div>
+        <div class="td k">Западный</div><div class="td n">9</div><div class="td"><i class="c chk" role="img" aria-label="нужно проверить"></i></div><div class="td"><i class="c no" role="img" aria-label="блокер"></i></div><div class="td"><b>Нет сети на двух этажах</b></div>
+      </div>
+      <p class="lg"><span><i class="c ok"></i>готово</span><span><i class="c wip"></i>в работе</span><span><i class="c chk"></i>нужно проверить</span><span><i class="c no"></i>блокер</span></p>
+    </div>
+  </div>
+  <div class="src">Источник: обход офисов административной дирекцией, январь. Учебные данные.</div>
+  <div class="pn">6</div>
+</section>
+
+<section class="slide" id="slide-7" data-title="План запуска">
+  <div class="pg">
+    <div class="head"><div><h2>Запуск за четыре месяца</h2><p class="sub">Сначала офисы с подключённым календарём. Западный — только после решения о сети.</p></div></div>
+    <div class="body x7">
+      <div class="gline"><span class="pill dark">Март</span></div>
+      <div class="gline"><span class="pill dark">Апрель</span></div>
+      <div class="gline"><span class="pill dark">Май</span></div>
+      <div class="gline"><span class="pill dark">Июнь</span></div>
+      <div class="frame red ph p1"><h3>Северный и Восточный</h3><p>41 переговорная. Календарь подключён, монтируем датчики.</p></div>
+      <div class="frame ph p2"><h3>Южный</h3><p class="mut">12 переговорных. Сначала проверка покрытия сети.</p></div>
+      <div class="gate"><div><span class="pill line">до 15 апреля</span><h3>Решение о сети в Западном</h3><p>Без него третий этап не начинается.</p></div><span class="arr"><svg viewBox="0 0 56 28"><path d="M2 14h50M40 3l12 11-12 11"/></svg></span></div>
+      <div class="frame line ph p3"><h3>Западный — при условии</h3><p class="mut">9 переговорных. Только после прокладки сети на двух этажах.</p></div>
+    </div>
+  </div>
+  <div class="pn">7</div>
+</section>
+
+<section class="slide onbeige" id="slide-8" data-title="Просим решение">
+  <div class="x8">
+    <span class="pill red">Просим решение</span>
+    <p class="st">Согласовать запуск сервиса с&nbsp;1&nbsp;марта</p>
+    <div class="cond">
+      <div class="frame"><span>Бюджет</span><b>4,2 млн ₽ на датчики</b></div>
+      <div class="frame"><span>Владелец</span><b>Административная дирекция</b></div>
+      <div class="frame"><span>Отчёт</span><b>Результаты запуска&nbsp;— в&nbsp;июле</b></div>
+    </div>
+  </div>
+  <div class="pn">8</div>
+</section>
+
+<section class="slide" id="slide-9" data-title="Шкала и элементы">
+  <div class="pg">
+    <div class="head"><div><h2>Шкала размеров и элементы</h2><p class="sub">Один ряд кеглей на всю колоду. Минимальный текст — 24 px, на красном тоже.</p></div></div>
+    <div class="body x9">
+      <div class="frame tx">
+        <div style="font-size:24px"><i>24</i>Подпись, источник, плашка</div>
+        <div style="font-size:28px"><i>28</i>Основной текст</div>
+        <div style="font-size:32px"><i>32</i>Подзаголовок, вывод</div>
+        <div style="font-size:36px"><i>36</i>Крупный текст</div>
+        <div style="font-size:40px;font-weight:600"><i>40</i>Заголовок рамки</div>
+        <div style="font-size:48px;font-weight:600"><i>48</i>Утверждение</div>
+        <div style="font-size:56px;font-weight:600"><i>56</i>Заголовок</div>
+        <div style="font-size:64px;font-weight:600"><i>64</i>Тезис слайда</div>
+        <div style="font-size:72px;font-weight:600"><i>72</i>Финал</div>
+      </div>
+      <div class="frame ds">
+        <p class="cap">Цифры — всегда Regular. 88–120: число в рамке и в сравнении · 160–200: главное число · 240–280: единственное число слайда.</p>
+        <div class="r"><span style="font-size:88px">88</span><span style="font-size:96px">96</span><span style="font-size:120px">120</span><span style="font-size:160px">160</span></div>
+        <div class="r"><span style="font-size:200px">200</span><span style="font-size:240px">240</span></div>
+        <div class="r"><span style="font-size:280px">280</span>
+          <div class="atoms">
+            <div><span class="pill line">плашка</span><span class="pill dark">группа</span><span class="pill red">фокус</span></div>
+            <div><i class="c ok"></i><i class="c wip"></i><i class="c chk"></i><i class="c no"></i><span class="mut" style="font-size:24px;margin-left:8px">знак несёт состояние</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pn">9</div>
+</section>
+
+</main>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

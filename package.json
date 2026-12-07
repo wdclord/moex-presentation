@@ -1,0 +1,29 @@
+{
+  "name": "moex-presentation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Agent skill for standalone HTML presentations in MOEX identity.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wdclord/moex-presentation.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "deck:new": "node skills/moex-presentation/scripts/new-deck.mjs",
+    "deck:build": "node skills/moex-presentation/scripts/build.mjs",
+    "deck:verify": "node skills/moex-presentation/scripts/verify.mjs",
+    "doctor": "node skills/moex-presentation/scripts/doctor.mjs",
+    "check": "node dev/check.mjs",
+    "test": "node dev/check.mjs",
+    "examples": "python dev/examples.py",
+    "examples:check": "python dev/examples.py --check",
+    "pack:check": "node dev/check-package.mjs",
+    "pack": "git archive --format=zip --prefix=moex-presentation/ -o moex-presentation.zip HEAD:skills/moex-presentation",
+    "pack:offline": "python -I dev/pack-offline.py",
+    "release:check": "npm run check && npm run pack:check"
+  }
+}

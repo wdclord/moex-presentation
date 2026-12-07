@@ -1,0 +1,55 @@
+name: Ошибка в презентации или скилле
+description: Сообщить о воспроизводимой проблеме без чувствительных данных
+title: "[Ошибка] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Не прикладывайте реальные ФИО, контакты, суммы, локальные пути или закрытые материалы. Замените их нейтральными примерами.
+  - type: dropdown
+    id: scenario
+    attributes:
+      label: Сценарий
+      options:
+        - Создание презентации
+        - Улучшение или редизайн
+        - Проверка готовой презентации
+        - Просмотр в браузере: масштаб, навигация, печать
+        - Установка или запуск скилла
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Что произошло
+      description: Опишите видимый результат и номер слайда, если он известен.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что ожидалось
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Как воспроизвести
+      description: Используйте обезличенный пример или безопасный тестовый файл.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия скилла
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Проверка данных
+      options:
+        - label: Я удалил чувствительные данные из текста, файлов и скриншотов.
+          required: true

@@ -1,0 +1,129 @@
+/* Frame system — optional starter for decks built on the framed-group look of the MOEX brand book V02/2026.
+   Link it after deck.css. Values are an HTML adaptation measured from the brand book's presentation examples,
+   not official numeric rules. Nothing here prescribes a layout: these are atoms; the composition stays yours.
+   Type scale (px on the 1920 canvas) — text: 24 28 32 36 40 48 56 64 72 · display: 88 96 120 160 200 240 280. */
+:root{--ink:var(--moex-graphite);--ink2:var(--moex-grey);--num:#8f9499;--red:var(--moex-red);--stage:var(--moex-light-grey);--beige:var(--moex-beige);--bronze:var(--moex-bronze);--silver:var(--moex-silver);--hair:#e4e6e8;--r:32px;--g:24px}
+
+/* the system prints its own page number, so the runtime counter is hidden */
+.deck-counter{display:none}
+/* on a full red slide the default progress colours disappear: switch them to white */
+.deck:has(.onred.is-active) .deck-progress-segment{background:#ffffff59}
+.deck:has(.onred.is-active) .deck-progress-segment.is-active{background:#fff}
+
+.slide{padding:0;background:var(--stage);color:var(--ink);font-size:28px;line-height:1.3;font-weight:400;font-variant-numeric:tabular-nums}
+.slide.onred{background:var(--red);color:#fff}
+.slide.onbeige{background:var(--beige)}
+.slide b,.slide strong{font-weight:600}
+.slide p,.slide h1,.slide h2,.slide h3,.slide ul{margin:0;padding:0}
+.slide ul{list-style:none}
+.slide h1,.slide h2,.slide h3,.slide .st{text-wrap:balance}
+.slide p,.slide li{text-wrap:pretty}
+
+/* page: header row + body that takes the rest */
+.pg{position:absolute;inset:0;padding:60px 76px 84px;display:grid;grid-template-rows:auto minmax(0,1fr);row-gap:36px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:48px}
+.head h2{font-size:56px;line-height:1.1;font-weight:600;letter-spacing:-.012em}
+.head .sub{font-size:32px;line-height:1.2;color:var(--ink2);margin-top:12px}
+.pn{position:absolute;right:76px;bottom:40px;font-size:24px;line-height:1;color:var(--ink2)}
+.onred .pn{color:#fff}
+.src{position:absolute;left:76px;bottom:40px;font-size:24px;line-height:1;color:var(--ink2)}
+.onred .src{color:#fff}
+
+/* frames: white by default; one red frame per slide is the accent */
+.frame{background:#fff;border-radius:var(--r);padding:40px 44px;min-width:0;min-height:0}
+.frame.red{background:var(--red);color:#fff}
+.frame.beige{background:var(--beige)}
+.frame.dark{background:var(--ink);color:#fff}
+.frame.line{background:transparent;box-shadow:inset 0 0 0 2px var(--silver)}
+.onred .frame.line{box-shadow:inset 0 0 0 2px #fff}
+.frame h3{font-size:40px;line-height:1.12;font-weight:600;letter-spacing:-.008em}
+.mut{color:var(--ink2)}
+.frame.red .mut,.frame.dark .mut,.onred .mut{color:#fff}
+
+/* pills: labels, tags, dates. A pill never wraps; do not nest nowrap spans inside it */
+.pill{display:inline-flex;align-items:center;gap:12px;height:48px;padding:0 22px;border-radius:24px;background:#fff;color:var(--ink);font-size:24px;line-height:1;white-space:nowrap;flex:none}
+.pill.red{background:var(--red);color:#fff;font-weight:600}
+.pill.dark{background:var(--ink);color:#fff;font-weight:600}
+.pill.line{background:transparent;box-shadow:inset 0 0 0 2px var(--silver)}
+.frame.red .pill.line,.frame.dark .pill.line{color:#fff;box-shadow:inset 0 0 0 2px #fff}
+
+/* numerals are Regular, never bold. The negative left margin aligns the glyph optically with the text under it */
+.num{font-size:88px;line-height:1;letter-spacing:-.03em;color:var(--num);white-space:nowrap;margin-left:-.05em}
+.frame.red .num,.frame.dark .num{color:#fff}
+.big{font-size:200px;line-height:1;letter-spacing:-.045em;white-space:nowrap;margin-left:-.055em}
+.big small{font-size:.26em;font-weight:600;letter-spacing:0;margin-left:.08em}
+/* large numerals are set with proportional figures; tabular figures stay for tables and columns */
+.num,.big,.cover .facts .n{font-variant-numeric:proportional-nums}
+.ord{display:block;font-size:40px;line-height:1;letter-spacing:-.01em;color:var(--num)}
+.frame.red .ord,.frame.dark .ord{color:#fff}
+
+/* statement: the one large phrase of a frame */
+.st{font-size:48px;line-height:1.12;font-weight:600;letter-spacing:-.012em}
+.nw{white-space:nowrap}
+
+/* layout helpers */
+.body{display:grid;gap:var(--g);min-height:0}
+.g2,.g3,.g4{display:grid;gap:var(--g);min-height:0}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stack{display:grid;grid-auto-rows:minmax(0,1fr);gap:var(--g);min-height:0}
+.col{display:flex;flex-direction:column}
+.sb{justify-content:space-between}
+
+/* tall card: label or numeral on top, text at the bottom */
+.card{display:flex;flex-direction:column;justify-content:space-between;padding:36px 40px 40px}
+.card h3{margin-bottom:14px}
+.card p{font-size:28px;line-height:1.3;color:var(--ink2)}
+.card.red p,.card.dark p{color:#fff}
+
+/* takeaway strip — only where the headline has not already said it */
+.sum{background:#fff;border-radius:var(--r);padding:26px 44px 26px 32px;display:flex;align-items:center;gap:24px;font-size:32px;line-height:1.25}
+.sum.red{background:var(--red);color:#fff;font-weight:600}
+.sum.beige{background:var(--beige)}
+.bang{flex:none;width:48px;height:48px;border-radius:50%;box-shadow:inset 0 0 0 3px currentColor;display:grid;place-items:center;font-weight:600;font-size:28px;line-height:1}
+
+/* arrows */
+.arr{display:grid;place-items:center}
+.arr svg,svg.arr{width:56px;height:28px;fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.arr.down svg{transform:rotate(90deg)}
+
+/* group header: dark pill followed by a rule that spans the group */
+.gline{display:flex;align-items:center;gap:16px}
+.gline::after{content:"";flex:1;height:3px;background:var(--ink);border-radius:2px}
+
+/* cover */
+.cover .logo{position:absolute;left:76px;top:64px;width:340px;height:auto}
+.cover h1{position:absolute;left:76px;top:250px;font-size:88px;line-height:1.06;font-weight:600;letter-spacing:-.018em}
+.cover .sub{position:absolute;left:76px;font-size:36px;line-height:1.25;color:var(--ink2);max-width:980px}
+.cover .facts{position:absolute;left:76px;bottom:84px;display:grid;grid-template-columns:repeat(3,340px);gap:40px}
+.cover .facts div{border-top:3px solid var(--ink);padding-top:16px;display:flex;flex-direction:column;gap:10px;font-size:28px;line-height:1.25}
+.cover .facts .n{font-size:120px;line-height:1;letter-spacing:-.04em}
+.cover.onred .sub{color:#fff}
+.cover.onred .facts div{border-top-color:#fff}
+
+/* table with a red header row; set grid-template-columns on the instance */
+.tbl{background:#fff;border-radius:var(--r);overflow:hidden;display:grid}
+.tbl .th{background:var(--red);color:#fff;font-weight:600;font-size:28px;display:flex;align-items:center;padding:0 28px;white-space:nowrap}
+.tbl .td{padding:14px 28px;font-size:28px;line-height:1.25;border-top:2px solid var(--stage);display:flex;align-items:center;gap:16px;min-width:0}
+.tbl .td.k{font-weight:600}
+/* when the slide already has a red accent, the header goes graphite */
+.tbl.ink .th{background:var(--ink)}
+
+/* unit squares: one square is one counted thing */
+.sq{display:grid;grid-template-columns:repeat(10,1fr);gap:10px}
+.sq i{aspect-ratio:1;border-radius:10px;background:var(--ink)}
+.sq i.e{background:transparent;box-shadow:inset 0 0 0 2px var(--num)}
+.frame.red .sq i{background:#fff}
+.frame.red .sq i.e{background:transparent;box-shadow:inset 0 0 0 2px #fff}
+
+/* status chips: the glyph carries the state, colour only reinforces it. Always pair with a legend or label */
+.c{flex:none;width:44px;height:36px;border-radius:8px;display:grid;place-items:center;font-size:24px;font-weight:600;line-height:1;font-style:normal}
+.c.ok{background:var(--ink2)}
+.c.ok::before{content:"";width:16px;height:9px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:translateY(-2px) rotate(-45deg)}
+.c.wip{background:var(--bronze)}
+.c.wip::before{content:"";width:16px;height:16px;border-radius:50%;border:3px solid var(--ink);border-right-color:transparent;transform:rotate(45deg)}
+.c.chk{box-shadow:inset 0 0 0 2px var(--ink2)}
+.c.chk::before{content:"?"}
+.c.no{background:var(--red);color:#fff}
+.c.no::before{content:"✕";font-size:20px}
