@@ -151,15 +151,20 @@ test('creates only empty editable canvases, escapes the title and refuses replac
   const result = await bundleHtml(filename);
   assert.match(result.html, /data:font\/woff2;base64,/);
   assert.match(result.html, /data-deck-ready/);
-  assert.doesNotMatch(source, /frames\.css/);
 });
 
-test('--frames links the optional frame stylesheet after the base one', async t => {
+test('a new deck links the frame stylesheet after the base one; --plain leaves it out', async t => {
   const { directory } = await fixture(t);
   const filename = path.join(directory, 'framed.html');
-  execFileSync(process.execPath, [path.join(root, 'scripts/new-deck.mjs'), '--frames', '--out', filename, '--slides', '2', '--title', 'Рамки']);
+  execFileSync(process.execPath, [path.join(root, 'scripts/new-deck.mjs'), '--out', filename, '--slides', '2', '--title', 'Рамки']);
   const source = await readFile(filename, 'utf8');
   assert.ok(source.indexOf('deck.css') > 0 && source.indexOf('deck.css') < source.indexOf('frames.css'));
+  const explicit = path.join(directory, 'explicit.html');
+  execFileSync(process.execPath, [path.join(root, 'scripts/new-deck.mjs'), '--frames', '--out', explicit, '--slides', '2', '--title', 'Рамки']);
+  assert.equal(await readFile(explicit, 'utf8'), source, 'the former --frames flag is still accepted and changes nothing');
+  const plain = path.join(directory, 'plain.html');
+  execFileSync(process.execPath, [path.join(root, 'scripts/new-deck.mjs'), '--plain', '--out', plain, '--slides', '2', '--title', 'Рамки']);
+  assert.doesNotMatch(await readFile(plain, 'utf8'), /frames\.css/);
   const result = await bundleHtml(filename);
   assert.match(result.html, /\.frame\{/);
   assert.match(result.html, /--deck-max-width/);

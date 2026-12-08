@@ -8,7 +8,7 @@ The agent designs free HTML/CSS. The runtime owns only the desktop canvas and na
 
 Inside the skill folder:
 
-- `assets/`: minimal shell and runtime, official brand files, fictional visual examples. `frames.css` is an optional starter stylesheet of atoms (frames, pills, numerals, type scale), not a layout catalog.
+- `assets/`: minimal shell and runtime, official brand files, fictional visual examples. `frames.css` is the default starter stylesheet of atoms (frames, pills, numerals, type scale), not a layout catalog.
 - `references/`: brand rules, deck structure, visual language and authoring details; the atlases are inspectable example HTML. `slide-craft.md` is a list of review questions: keep it free of scores, weights and pass thresholds. `frame-system.md` documents the optional stylesheet: its measurements are an HTML adaptation and must not be presented as brand rules or made mandatory.
 - `scripts/`: `new-deck`, standalone `build`, desktop `verify`, environment `doctor`. `scripts/lib/composition.mjs` holds the verifier's composition and baseline observations. They are diagnostics in the same sense as the small-text and overlap heuristics: they describe a place to inspect, never fail a run, never add up to a score and never prescribe a layout. Add an observation only for a defect demonstrated on a real deck, calibrate it against the bundled atlases so accepted examples stay quiet, and keep its wording a question the designer can settle on the rendered slide.
 Outside it, in `dev/`:

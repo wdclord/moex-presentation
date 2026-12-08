@@ -122,7 +122,40 @@ test('a deck-wide change of type scale is not reported as re-ranking', () => {
   assert.deepEqual(compareWithBaseline(previous, current).observations, []);
 });
 
-test('the baseline option is parsed like the other paths', () => {
+test('a logo and a line above the title on content slides, and crowded type sizes, are reported', () => {
+  const header = (text) => run(text, { size: 22, y: .05, h: .03 });
+  const title = run('Title', { heading: true, size: 56, y: .12, h: .06 });
+  const find = (result, kind) => result.observations.find((item) => item.kind === kind);
+  const furnished = analyzeComposition([
+    slide({ logo: true }),
+    slide({ logo: true, runs: [header('Testing metrics · UAT'), title] }),
+    slide({ logo: true, runs: [header('Testing metrics · Prod'), title] }),
+    slide({ logo: true, runs: [header('Testing metrics · Cost'), title] }),
+    slide({ logo: true }),
+  ]);
+  assert.match(find(furnished, 'repeated-logo').message, /on 3 content slides \(2, 3, 4\)/);
+  assert.match(find(furnished, 'running-header').message, /3 of 5 slides carry a line above the title \(2 «Testing metrics · UAT»/);
+
+  // The same small picture on slide after slide counts even when nothing calls it a logo.
+  const mark = { key: '4096:17', share: .01 };
+  const unnamed = analyzeComposition([slide({ pictures: [mark] }), slide({ pictures: [mark] }), slide({ pictures: [mark] }), slide({ pictures: [mark, { key: '9000:5', share: .3 }] }), slide()]);
+  assert.match(find(unnamed, 'repeated-logo').message, /on 3 content slides \(2, 3, 4\)/);
+
+  const clean = analyzeComposition([
+    slide({ logo: true }),
+    slide({ runs: [title, run('Subtitle under the title', { size: 32, y: .2 })] }),
+    slide({ pictures: [{ key: '9000:5', share: .3 }] }),
+    slide({ runs: [header('A single kicker'), title] }),
+    slide({ logo: true }),
+  ]);
+  assert.deepEqual(kinds(clean), [], 'a logo on the cover and the closing slide, one kicker and a large picture are not furniture');
+
+  const sized = (sizes) => analyzeComposition([slide({ runs: sizes.map((size, index) => run(`Text ${index}`, { size, heading: size === 56 })) })]);
+  assert.match(find(sized([24, 25, 26, 40, 56]), 'type-scale').message, /24 · 25 · 26 px/);
+  assert.deepEqual(kinds(sized([24, 28, 32, 36, 40, 48, 56, 64, 72, 88, 96, 120, 160, 200, 240, 280])), [], 'the frame system scale has clear steps');
+});
+
+test('the baseline option is parsed like the other paths',() => {
   assert.equal(parseArgs(['deck.html', '--out', 'render', '--baseline', 'previous deck.html']).baseline, 'previous deck.html');
   assert.throws(() => parseArgs(['deck.html', '--out', 'render', '--baseline']), /Missing value/);
 });

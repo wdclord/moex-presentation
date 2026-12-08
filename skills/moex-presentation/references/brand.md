@@ -12,7 +12,7 @@ Source: **Брендбук MOEX 2026, V02/2026**, 83 pages. Page numbers below a
 
 ## Presentation principles (pp. 47–52)
 
-Use a modular grid for coherent margins, alignment and proportions. The brand examples include image-led and typographic covers (p. 48), charts/tables/maps (p. 49), and framed or open numbered groups (p. 50). They do not impose one composition for every slide. Card counts, title placement and takeaway banners are not universal brand requirements. An optional HTML starting system modelled on the framed-group examples is described in [frame-system.md](frame-system.md); its measurements are an adaptation for the 1920×1080 canvas, not brand rules.
+Use a modular grid for coherent margins, alignment and proportions. The brand examples include image-led and typographic covers (p. 48), charts/tables/maps (p. 49), and framed or open numbered groups (p. 50). They do not impose one composition for every slide. Card counts, title placement and takeaway banners are not universal brand requirements. The default HTML starting system, modelled on the framed-group examples, is described in [frame-system.md](frame-system.md); its measurements are an adaptation for the 1920×1080 canvas, not brand rules.
 
 Page 47 instructs corporate authors to use ready PPTX layouts. This skill produces an HTML adaptation of the visual principles under the user's HTML contract; do not claim that an HTML file is the official PPTX template or change the requested output format.
 

@@ -4,15 +4,16 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { escapeHtml } from './lib/standalone.mjs';
 
-const usage = 'Usage: node scripts/new-deck.mjs --out <editable.html> --slides <count> --title <title> [--frames]\n--frames also links assets/frames.css, the optional frame system.';
+const usage = 'Usage: node scripts/new-deck.mjs --out <editable.html> --slides <count> --title <title> [--plain]\nThe deck starts from the frame system (assets/frames.css). --plain leaves it out, for a deck that continues a model built on another design.';
 try {
   const args = process.argv.slice(2);
   if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
   const options = {};
-  let frames = false;
+  let frames = true;
   while (args.length) {
     const key = args.shift();
     if (key === '--frames') { frames = true; continue; }
+    if (key === '--plain') { frames = false; continue; }
     if (!['--out', '--slides', '--title'].includes(key) || !args.length || args[0].startsWith('--')) throw new Error(`Unknown or incomplete argument: ${key}. ${usage}`);
     if (key in options) throw new Error(`Duplicate argument: ${key}`);
     options[key] = args.shift();
@@ -27,7 +28,7 @@ try {
     return path.isAbsolute(relative) ? pathToFileURL(target).href : relative.split(path.sep).map(encodeURIComponent).join('/');
   };
   const template = await readFile(path.join(assets, 'shell.html'), 'utf8');
-  const slides = Array.from({ length: count }, (_, index) => `    <section class="slide" id="slide-${index + 1}" data-title="Слайд ${index + 1}">\n      <!-- Author this slide's visual argument here. No layout is prescribed. -->\n    </section>`).join('\n');
+  const slides = Array.from({ length: count }, (_, index) => `    <section class="slide" id="slide-${index + 1}" data-title="Слайд ${index + 1}">\n      <!-- Author this slide's visual argument here. No layout is prescribed. The logo goes on the cover only. -->\n    </section>`).join('\n');
   const stylesheets = ['deck.css', ...(frames ? ['frames.css'] : [])].map(filename => `<link rel="stylesheet" href="${escapeHtml(reference(filename))}">`).join('\n  ');
   const values = { TITLE: escapeHtml(options['--title']), STYLESHEETS: stylesheets, JS: escapeHtml(reference('deck.js')), SLIDES: slides };
   const html = template.replace(/\{\{(TITLE|STYLESHEETS|JS|SLIDES)\}\}/g, (_, key) => values[key]);

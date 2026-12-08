@@ -139,13 +139,24 @@ export function inspectCompositionInBrowser() {
     for (const other of found) if (other !== found[index] && other.share < found[index].share && holds(found[index].rect, other.rect)) grow(found[index], other.rect);
   }
 
-  const mark = [...slide.querySelectorAll('[class*="logo" i],[alt*="logo" i],[alt*="moex" i],[aria-label*="logo" i]')].some((element) => visible(element) && element.getBoundingClientRect().width > 0);
+  const drawn = (element) => visible(element) && element.getBoundingClientRect().width > 0;
+  const mark = [...slide.querySelectorAll('[class*="logo" i],img[class~="brand"],[alt*="logo" i],[alt*="moex" i],[alt*="биржа"],[alt*="Биржа"],[alt*="БИРЖА"],[aria-label*="logo" i]')].some(drawn);
+  // The same small picture on slide after slide is page furniture even when nothing names it a logo.
+  const pictures = [...slide.querySelectorAll('img')].filter(drawn).map((image) => {
+    const rect = image.getBoundingClientRect();
+    const source = image.currentSrc || image.src || '';
+    const step = Math.max(1, Math.floor(source.length / 512));
+    let hash = 0;
+    for (let position = 0; position < source.length; position += step) hash = (hash * 31 + source.charCodeAt(position)) | 0;
+    return { key: `${source.length}:${hash}`, share: round(rect.width * rect.height / area) };
+  });
   return {
     index: slides.indexOf(slide),
     count: slides.length,
     heading: (slide.querySelector('h1,h2')?.innerText || '').replace(/\s+/g, ' ').trim(),
     field: toneOf(fieldColour),
     logo: mark,
+    pictures,
     surfaces: found.map((surface) => {
       const content = surface.content;
       const filled = content ? Math.max(0, Math.min(content.right, surface.rect.right) - Math.max(content.left, surface.rect.left)) * Math.max(0, Math.min(content.bottom, surface.rect.bottom) - Math.max(content.top, surface.rect.top)) : 0;
@@ -230,6 +241,36 @@ export function analyzeComposition(slides) {
   const total = slides.length;
   if (total >= 4 && walls.length / total >= .75) note('frame-wall', `${walls.length} of ${total} slides are walls of frames: painted surfaces cover at least half of the canvas (slides ${walls.join(', ')}). A frame should join or separate something. Let some points stand as open typography, a full field, a table or a diagram.`);
   if (strips.length >= Math.max(3, Math.ceil(total / 3))) note('repeated-strip', `A full-width strip closes ${strips.length} of ${total} slides (${strips.join(', ')}). Keep it only where the title has not already said the conclusion. A condition belongs beside the statement it qualifies, not in the strip.`);
+
+  // Page furniture. The logo belongs on the cover and the closing slide; a line of small
+  // text above the title, repeated across the deck, is a header strip.
+  const sameSmallPicture = new Map();
+  slides.forEach((slide, index) => {
+    for (const key of new Set((slide.pictures || []).filter((picture) => picture.share <= .06).map((picture) => picture.key))) sameSmallPicture.set(key, [...(sameSmallPicture.get(key) || []), index + 1]);
+  });
+  const repeatedPicture = new Set([...sameSmallPicture.values()].filter((numbers) => numbers.length >= 3).flat());
+  const marked = slides.map((slide, index) => index + 1).filter((number) => number > 1 && number < total && (slides[number - 1].logo || repeatedPicture.has(number)));
+  if (marked.length >= 2) note('repeated-logo', `The logo is on ${marked.length} content slides (${marked.join(', ')}). It belongs on the cover and the closing slide; on every slide it is page furniture. Take it off the content slides unless the owner asked for it there.`);
+
+  const headers = [];
+  slides.forEach((slide, index) => {
+    const title = slide.runs.find((item) => item.heading);
+    if (!title) return;
+    const above = slide.runs.find((item) => !item.heading && letters(item.text) >= 3 && item.y < .2 && item.y + item.h <= title.y + .005 && item.size <= title.size * .6);
+    if (above) headers.push({ number: index + 1, text: above.text });
+  });
+  if (headers.length >= Math.max(3, Math.ceil(total / 2))) note('running-header', `${headers.length} of ${total} slides carry a line above the title (${headers.slice(0, 3).map((header) => `${header.number} ${quote(header.text, 40)}`).join('; ')}${headers.length > 3 ? '; …' : ''}). The title already names the slide: a deck or section name repeated above it or in a corner is a header strip. Remove it; where slides cannot be told apart without a section mark, put the mark into the title block.`);
+
+  // One type scale: sizes a few percent apart do not read as different levels.
+  const sizes = [...new Set(slides.flatMap((slide) => slide.runs.filter((item) => /[\p{L}\p{N}]/u.test(item.text)).map((item) => Math.round(item.size))))].filter((size) => size >= 12).sort((a, b) => a - b);
+  const steps = [];
+  for (const size of sizes) {
+    const last = steps[steps.length - 1];
+    if (last && size / last[last.length - 1] < 1.08) last.push(size);
+    else steps.push([size]);
+  }
+  const crowded = steps.filter((step) => step.length >= 3);
+  if (crowded.length) note('type-scale', `The deck sets text in ${sizes.length} sizes, and some sit only a few percent apart: ${crowded.map((step) => step.join(' · ')).join('; ')} px. Sizes that close do not read as different levels. Take every size from one scale and leave a clear step between roles.`);
 
   const group = shapes.map((_, index) => index);
   const root = (index) => (group[index] === index ? index : (group[index] = root(group[index])));
@@ -414,6 +455,6 @@ export function compareWithBaseline(baseline, current) {
 
   const marksBefore = baseline.filter((slide) => slide.logo).length;
   const marksNow = current.filter((slide) => slide.logo).length;
-  if (marksBefore >= 2 && marksNow <= marksBefore / 2) note('logo-removed', `The logo was on ${marksBefore} slides of the previous version and is on ${marksNow} now. Removing it from inner slides is the owner's decision: restore it or report it.`);
+  if (marksBefore >= 2 && marksNow <= marksBefore / 2) note('logo-removed', `The logo was on ${marksBefore} slides of the previous version and is on ${marksNow} now. The cover and the closing slide are its place; name the removal in the delivery note, and put it back on content slides only if the owner asks.`);
   return { pairs, removedSlides: removed, addedSlides: added, observations };
 }
