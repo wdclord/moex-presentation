@@ -6,7 +6,7 @@
 
 **Скилл для ИИ-агентов: из старых слайдов, текста или заметок —<br>презентация в стиле Московской биржи. Один HTML-файл, открывается в браузере.**
 
-![Claude Code](https://img.shields.io/badge/Claude_Code-%D1%81%D0%BA%D0%B8%D0%BB%D0%BB-ff0508?style=flat-square&labelColor=33373b) ![Codex](https://img.shields.io/badge/Codex-%D1%81%D0%BA%D0%B8%D0%BB%D0%BB-ff0508?style=flat-square&labelColor=33373b) ![Версия 1.0.0](https://img.shields.io/badge/%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F-1.0.0-62676b?style=flat-square&labelColor=33373b) ![Лицензия MIT](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-62676b?style=flat-square&labelColor=33373b)
+![Claude Code](https://img.shields.io/badge/Claude_Code-%D1%81%D0%BA%D0%B8%D0%BB%D0%BB-ff0508?style=flat-square&labelColor=33373b) ![Codex](https://img.shields.io/badge/Codex-%D1%81%D0%BA%D0%B8%D0%BB%D0%BB-ff0508?style=flat-square&labelColor=33373b) ![Версия 1.1.0](https://img.shields.io/badge/%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F-1.1.0-62676b?style=flat-square&labelColor=33373b) ![Лицензия MIT](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-62676b?style=flat-square&labelColor=33373b)
 
 </div>
 
